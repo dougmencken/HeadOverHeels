@@ -54,14 +54,15 @@ namespace gui
                 delete solidColoredBackground ;
                 if ( leftLensFlare != nilPointer ) delete leftLensFlare ;
                 if ( rightLensFlare != nilPointer ) delete rightLensFlare ;
-        } else
-                Slide::backgroundPicture = new Picture( pathToPictures, "background.png" );
-
-        if ( Slide::backgroundPicture == nilPointer )
-        {       // don't crash, just present the red one like in the original game
+        }
+        else if ( GameManager::getInstance().isSimpleGraphicsSet() ) {
+                // don't crash, just present the red one like in the original game
                 Slide::backgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) ) ;
+                Slide::scaledBackgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) );
                 std::cout << "there’s no \"background.png\" but I made the red background for you dear" << std::endl ;
         }
+        else
+                Slide::backgroundPicture = new Picture( pathToPictures, "background.png" );
 }
 
 /* static */ void Slide::toBlackBackground ()
@@ -104,7 +105,7 @@ void Slide::draw ()
 
         imageOfSlide->fillWithColor( Color::byName( "red" ) ); // the red background is so red
 
-        // draw scaled background picture
+        // draw the scaled background picture
         allegro::bitBlit( Slide::scaledBackgroundPicture->getAllegroPict() );
 
         if ( drawSpectrumColors )
