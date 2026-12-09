@@ -11,6 +11,7 @@
 #include "sleep.hpp"
 #include "ospaths.hpp"
 
+#include "NoSuchPictureException.hpp"
 #include "UnlikelyToHappenException.hpp"
 
 #include <iostream>
@@ -55,14 +56,17 @@ namespace gui
                 if ( leftLensFlare != nilPointer ) delete leftLensFlare ;
                 if ( rightLensFlare != nilPointer ) delete rightLensFlare ;
         }
-        else if ( GameManager::getInstance().isSimpleGraphicsSet() ) {
-                // don't crash, just present the red one like in the original game
-                Slide::backgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) ) ;
-                Slide::scaledBackgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) );
-                std::cout << "there’s no \"background.png\" but I made the red background for you dear" << std::endl ;
+
+        if ( Slide::backgroundPicture == nilPointer ) {
+                try {
+                        Slide::backgroundPicture = new Picture( pathToPictures, "background.png" );
+                } catch ( const NoSuchPictureException & x ) {
+                        // don't crash, just present the red one like in the original game
+                        //////Slide::backgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) ) ;
+                        Slide::scaledBackgroundPicture = new Picture( GamePreferences::getScreenWidth(), GamePreferences::getScreenHeight(), Color::byName( "red" ) );
+                        std::cout << "there’s no \"background.png\" but I made the red background for you dear" << std::endl ;
+                }
         }
-        else
-                Slide::backgroundPicture = new Picture( pathToPictures, "background.png" );
 }
 
 /* static */ void Slide::toBlackBackground ()
@@ -134,9 +138,9 @@ void Slide::refresh ()
         if ( Slide::backgroundPicture == nilPointer )
                 Slide::refreshBackground ();
 
-        if ( Slide::backgroundPicture == nilPointer )
+        if ( Slide::backgroundPicture == nilPointer && Slide::scaledBackgroundPicture == nilPointer )
                 // it's impossible
-                throw UnlikelyToHappenException( "Slide::backgroundPicture is nil after Slide::refreshBackground()" ) ;
+                throw UnlikelyToHappenException( "Slide::backgroundPicture and Slide::scaledBackgroundPicture are nil after Slide::refreshBackground()" ) ;
 
         if ( Slide::scaledBackgroundPicture == nilPointer )
         {
